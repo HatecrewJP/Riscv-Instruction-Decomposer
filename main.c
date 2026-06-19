@@ -57,6 +57,31 @@ typedef enum Instruction_Format{
     FMT_COUNT
 }Instruction_Format;
 
+#define CLR_CLEAR "\033[0m"
+#define CLR_OP "\033[38;2;255;200;0m"
+#define CLR_RD "\033[38;2;255;150;0m"
+#define CLR_RS1 "\033[38;2;72;187;45m"
+#define CLR_RS2 "\033[38;2;34;238;190m"
+#define CLR_FUNC3 "\033[38;2;200;0;200m"
+#define CLR_FUNC7 "\033[38;2;200;50;100m"
+
+#define CLR_IMM_11_0 "\033[38;2;75;150;100m"
+
+#define CLR_IMM_4_0 "\033[38;2;75;150;100m"
+#define CLR_IMM_11_5 "\033[38;2;0;255;0m"
+
+#define CLR_IMM_11_B "\033[38;2;0;255;0m"
+#define CLR_IMM_4_1 "\033[38;2;0;255;100m"
+#define CLR_IMM_10_5 "\033[38;2;0;100;255m"
+#define CLR_IMM_12 "\033[38;2;255;0;50m"
+
+#define CLR_IMM_31_12 "\033[38;2;0;255;0m"
+
+#define CLR_IMM_19_12 "\033[38;2;150;0;150m"
+#define CLR_IMM_11_J "\033[38;2;0;255;0m"
+#define CLR_IMM_10_1 "\033[38;2;0;100;255m"
+#define CLR_IMM_20 "\033[38;2;255;0;50m"
+
 
 typedef struct Decomposition{
     char InstructionH[9];
@@ -67,8 +92,9 @@ typedef struct Decomposition{
     char RS2[6];
     char func3[4];
     char func7[8];
-    char Imm_11_0[13]
-        ;
+    
+    char Imm_11_0[13];
+    
     char Imm_4_0[6];
     char Imm_11_5[8];
     
@@ -78,6 +104,7 @@ typedef struct Decomposition{
     char Imm_12[2];
     
     char Imm_31_12[21];
+    
     char Imm_19_12[9];
     char Imm_11_J[2];
     char Imm_10_1[11];
@@ -158,7 +185,9 @@ Decomposition DecomposeInstruction(char *AsHex){
     else if(!strcmp(Result.Opcode,"1110011")){
         Result.FMT = FMT_I;
     }
-    else memset(&Result,0,sizeof(Result));
+    else{
+        Result.FMT = FMT_UNKNOWN;
+    };
     
     
     return Result;
@@ -196,71 +225,73 @@ internal void PrintImmediate(char *Imm){
 internal void ProcessRType(Decomposition *Decomp){
     printf("R-Type\n");
     printf("InstructionH:0x%s\n",Decomp->InstructionH);
-    printf("InstructionB:0b%s\n",Decomp->InstructionB);
+    printf("InstructionB:0b"CLR_FUNC7"%s"CLR_RS2"%s"CLR_RS1"%s"CLR_RD"%s"CLR_FUNC3"%s"CLR_OP"%s"CLR_CLEAR"\n",
+           Decomp->func7,Decomp->RS2,Decomp->RS1,Decomp->RD,Decomp->func3,Decomp->Opcode);
     printf("%s",Section);
     
-    printf("Opcode:0b\033[35m%s\033[0m\n",Decomp->Opcode);
-    printf("rd:0b%s\n",Decomp->RD);
-    printf("func3:0b%s\n",Decomp->func3);
-    printf("rs1:0b%s\n",Decomp->RS1);
-    printf("rs2:0b%s\n",Decomp->RS2);
-    printf("func7:0b%s\n",Decomp->func7);
+    printf("Opcode:" CLR_OP"0b%s"CLR_CLEAR"\n",Decomp->Opcode);
+    printf("rd:"CLR_RD"0b%s"CLR_CLEAR"\n",Decomp->RD);
+    printf("func3:"CLR_FUNC3"0b%s"CLR_CLEAR"\n",Decomp->func3);
+    printf("rs1:"CLR_RS1"0b%s"CLR_CLEAR"\n",Decomp->RS1);
+    printf("rs2:"CLR_RS2"0b%s"CLR_CLEAR"\n",Decomp->RS2);
+    printf("func7:"CLR_FUNC7"0b%s"CLR_CLEAR"\n",Decomp->func7);
 }
 
 internal void ProcessIType(Decomposition *Decomp){
     printf("I-Type\n");
     printf("InstructionH:0x%s\n",Decomp->InstructionH);
-    printf("InstructionB:0b\033[31m%.12s\033[0m%.5s\033[0m%.3s\033[0m%.5s\033[35m%.7s\033[0m\n",
+    printf("InstructionB:0b"CLR_IMM_11_0"%s"CLR_RS1"%s"CLR_FUNC3"%s"CLR_RD"%s"CLR_OP"%s"CLR_CLEAR"\n",
            Decomp->Imm_11_0, Decomp->RS1, Decomp->func3, Decomp->RD, Decomp->Opcode);
     printf("%s",Section);
     
-    printf("Opcode:0b\033[35m%s\033[0m\n",Decomp->Opcode);
-    printf("rd:0b%s\n",Decomp->RD);
-    printf("func3:0b%s\n",Decomp->func3);
-    printf("rs1:0b%s\n",Decomp->RS1);
-    printf("Imm_11_0:0b\033[31m%s\033[0m\n",Decomp->Imm_11_0);
+    printf("Opcode:" CLR_OP"0b%s"CLR_CLEAR"\n",Decomp->Opcode);
+    printf("rd:"CLR_RD"0b%s"CLR_CLEAR"\n",Decomp->RD);
+    printf("func3:"CLR_FUNC3"0b%s"CLR_CLEAR"\n",Decomp->func3);
+    printf("rs1:"CLR_RS1"0b%s"CLR_CLEAR"\n",Decomp->RS1);
+    printf("Imm_11_0:"CLR_IMM_11_0"0b%s"CLR_CLEAR"\n",Decomp->Imm_11_0);
     PrintImmediate(Decomp->Imm_11_0);
 }
 
 internal void ProcessSType(Decomposition *Decomp){
     printf("S-Type\n");
     printf("InstructionH:0x%s\n",Decomp->InstructionH);
-    printf("InstructionB:0b\033[31m%.7s\033[0m%.5s\033[0m%.5s\033[0m%.3s\033[32m%.5s\033[35m%.7s\033[0m\n",
+    printf("InstructionB:0b"CLR_IMM_11_5"%s"CLR_RS2"%s"CLR_RS1"%s"CLR_FUNC3"%s"CLR_IMM_4_0"%s"CLR_OP"%s"CLR_CLEAR"\n",
            Decomp->Imm_11_5, Decomp->RS2, Decomp->RS1, Decomp->func3, Decomp->Imm_4_0, Decomp->Opcode);
     printf("%s",Section);
     
-    printf("Opcode:0b\033[35m%s\033[0m\n",Decomp->Opcode);
-    printf("Imm_4_0:0b\033[32m%s\033[0m\n",Decomp->Imm_4_0);
-    printf("func3:0b%s\n",Decomp->func3);
-    printf("rs1:0b%s\n",Decomp->RS1);
-    printf("rs2:0b%s\n",Decomp->RS2);
-    printf("Imm_11_5:0b\033[31m%s\033[0m\n",Decomp->Imm_11_5);
+    printf("Opcode:" CLR_OP"0b%s"CLR_CLEAR"\n",Decomp->Opcode);
+    printf("Imm_4_0:"CLR_IMM_4_0"0b%s"CLR_CLEAR"\n",Decomp->Imm_4_0);
+    printf("func3:"CLR_FUNC3"0b%s"CLR_CLEAR"\n",Decomp->func3);
+    printf("rs1:"CLR_RS1"0b%s"CLR_CLEAR"\n",Decomp->RS1);
+    printf("rs2:"CLR_RS2"0b%s"CLR_CLEAR"\n",Decomp->RS2);
+    printf("Imm_11_5:"CLR_IMM_11_5"0b%s"CLR_CLEAR"\n",Decomp->Imm_11_5);
     
     char Imm[13]={0};
     sprintf(Imm,"%s%s",Decomp->Imm_11_5,Decomp->Imm_4_0);
-    printf("Imm: \033[31m%.7s\033[32m%.5s\033[0m\n",Imm,Imm+7);
+    printf("Imm:"CLR_IMM_11_5"%.7s"CLR_IMM_4_0"%.5s"CLR_CLEAR"\n",Imm,Imm+7);
     PrintImmediate(Imm);
 }
 
 internal void ProcessBType(Decomposition *Decomp){
     printf("B-Type\n");
     printf("InstructionH:0x%s\n",Decomp->InstructionH);
-    printf("InstructionB:0b\033[31m%.1s\033[32m%.7s\033[0m%.5s\033[0m%.5s\033[0m%.3s\033[33m%.4s\033[34m%.1s\033[35m%.7s\033[0m\n",
+    printf("InstructionB:0b"CLR_IMM_12"%s"CLR_IMM_10_5"%s"CLR_RS2"%s"CLR_RS1"%s"
+           CLR_FUNC3"%s"CLR_IMM_4_1"%s"CLR_IMM_11_B"%s"CLR_OP"%s"CLR_CLEAR"\n",
            Decomp->Imm_12, Decomp->Imm_10_5, Decomp->RS2, Decomp->RS1, Decomp->func3, Decomp->Imm_4_1, Decomp->Imm_11_B, Decomp->Opcode);
     printf("%s",Section);
     
-    printf("Opcode:0b\033[35m%s\033[0m\n",Decomp->Opcode);
-    printf("Imm_11:0b\033[34m%s\033[0m\n",Decomp->Imm_11_B);
-    printf("Imm_4_1:0b\033[33m%s\033[0m\n",Decomp->Imm_4_1);
-    printf("func3:0b%s\n",Decomp->func3);
-    printf("rs1:0b%s\n",Decomp->RS1);
-    printf("rs2:0b%s\n",Decomp->RS2);
-    printf("Imm_10_5:0b\033[32m%s\033[0m\n",Decomp->Imm_10_5);
-    printf("Imm_12:0b\033[31m%s\033[0m\n",Decomp->Imm_12);
+    printf("Opcode:" CLR_OP"0b%s"CLR_CLEAR"\n",Decomp->Opcode);
+    printf("Imm_11:"CLR_IMM_11_B"0b%s"CLR_CLEAR"\n",Decomp->Imm_11_B);
+    printf("Imm_4_1:"CLR_IMM_4_1"0b%s"CLR_CLEAR"\n",Decomp->Imm_4_1);
+    printf("func3:"CLR_FUNC3"0b%s"CLR_CLEAR"\n",Decomp->func3);
+    printf("rs1:"CLR_RS1"0b%s"CLR_CLEAR"\n",Decomp->RS1);
+    printf("rs2:"CLR_RS2"0b%s"CLR_CLEAR"\n",Decomp->RS2);
+    printf("Imm_10_5:"CLR_IMM_10_5"0b%s"CLR_CLEAR"\n",Decomp->Imm_10_5);
+    printf("Imm_12:"CLR_IMM_12"0b%s"CLR_CLEAR"\n",Decomp->Imm_12);
     
     char Imm[15]={0};
     sprintf(Imm,"%s%s%s%s0",Decomp->Imm_12,Decomp->Imm_11_B,Decomp->Imm_10_5,Decomp->Imm_4_1);
-    printf("Imm:0b\033[31m%.1s\033[34m%.1s\033[32m%.6s\033[33m%.4s\033[0m0\n",Imm,Imm+1,Imm+2,Imm+8);
+    printf("Imm:0b"CLR_IMM_12"%.1s"CLR_IMM_11_B"%.1s"CLR_IMM_10_5"%.6s"CLR_IMM_4_1"%.4s"CLR_CLEAR"0\n",Imm,Imm+1,Imm+2,Imm+8);
     
     PrintImmediate(Imm);
 }
@@ -268,14 +299,14 @@ internal void ProcessBType(Decomposition *Decomp){
 internal void ProcessUType(Decomposition *Decomp){
     printf("U-Type\n");
     printf("InstructionH:0x%s\n",Decomp->InstructionH);
-    printf("InstructionB:0b\033[0m%.20s\033[0m%.5s\033[35m%.7s\033[0m\n",
+    printf("InstructionB:0b"CLR_IMM_31_12"%s"CLR_RD"%s"CLR_OP"%s"CLR_CLEAR"\n",
            Decomp->Imm_31_12, Decomp->RD, Decomp->Opcode);
     printf("%s",Section);
     
-    printf("Opcode:0b\033[35m%s\033[0m\n",Decomp->Opcode);
-    printf("rd:0b%s\n",Decomp->RD);
-    printf("Imm_31_12:0b\033[31m%s\033[0m\n",Decomp->Imm_31_12);
-    printf("Imm:0b\033[31m%s\033[0m\n", Decomp->Imm_31_12);
+    printf("Opcode:" CLR_OP"0b%s"CLR_CLEAR"\n",Decomp->Opcode);
+    printf("rd:"CLR_RD"0b%s"CLR_CLEAR"\n",Decomp->RD);
+    printf("Imm_31_12:"CLR_IMM_31_12"0b%s"CLR_CLEAR"\n",Decomp->Imm_31_12);
+    printf("Imm:"CLR_IMM_31_12"0b%s"CLR_CLEAR"\n", Decomp->Imm_31_12);
     
     
     PrintImmediate(Decomp->Imm_31_12);
@@ -283,31 +314,61 @@ internal void ProcessUType(Decomposition *Decomp){
 internal void ProcessJType(Decomposition *Decomp){
     printf("J-Type\n");
     printf("InstructionH:0x%s\n",Decomp->InstructionH);
-    printf("InstructionB:0b\033[31m%.1s\033[32m%.10s\033[33m%.1s\033[34m%.8s\033[0m%.5s\033[35m%.7s\033[0m\n",
+    printf("InstructionB:0b"CLR_IMM_20"%s"CLR_IMM_10_5"%s"CLR_IMM_11_J"%s"
+           CLR_IMM_19_12"%s"CLR_RD"%s"CLR_OP"%s"CLR_CLEAR"\n",
            Decomp->Imm_20, Decomp->Imm_10_1, Decomp->Imm_11_J, Decomp->Imm_19_12, Decomp->RD, Decomp->Opcode);
     printf("%s",Section);
     
-    printf("Opcode:0b\033[35m%s\033[0m\n",Decomp->Opcode);
-    printf("rd:0b%s\n",Decomp->RD);
-    printf("Imm_19_12:0b\033[34m%s\033[0m\n",Decomp->Imm_19_12);
-    printf("Imm_11:0b\033[33m%s\033[0m\n",Decomp->Imm_11_J);
-    printf("Imm_10_1:0b\033[32m%s\033[0m\n",Decomp->Imm_10_1);
-    printf("Imm_20:0b\033[31m%s\033[0m\n",Decomp->Imm_20);
+    printf("Opcode:" CLR_OP"0b%s"CLR_CLEAR"\n",Decomp->Opcode);
+    printf("rd:"CLR_RD"0b%s"CLR_CLEAR"\n",Decomp->RD);
+    printf("Imm_19_12:"CLR_IMM_19_12"0b%s"CLR_CLEAR"\n",Decomp->Imm_19_12);
+    printf("Imm_11:"CLR_IMM_11_J"0b%s"CLR_CLEAR"\n",Decomp->Imm_11_J);
+    printf("Imm_10_1:"CLR_IMM_10_1"0b%s"CLR_CLEAR"\n",Decomp->Imm_10_1);
+    printf("Imm_20:"CLR_IMM_20"0b%s"CLR_CLEAR"\n",Decomp->Imm_20);
     
     char Imm[22]={0};
     sprintf(Imm,"%s%s%s%s0",Decomp->Imm_20,Decomp->Imm_19_12,Decomp->Imm_11_J,Decomp->Imm_10_1);
-    printf("Imm: \033[31m%.1s\033[34m%.8s\033[33m%.1s\033[32m%.10s\033[0m0\n",
+    printf("Imm:"CLR_IMM_20"%.1s"CLR_IMM_19_12"%.8s"CLR_IMM_11_J"%.1s"CLR_IMM_10_1"%.10s"CLR_CLEAR"\n",
            Imm,Imm+1,Imm+9,Imm+10,Imm+20);
     PrintImmediate(Imm);
 }
 
 
+internal void ProcessUnknownType(Decomposition *Decomp){
+    printf("Type: Unknown\n");
+    printf("InstructionH:0x%s\n",Decomp->InstructionH);
+    printf("InstructionB:0b%s\n",Decomp->InstructionB);
+    printf("%s",Section);
+    printf("Opcode:0b%s\n",Decomp->Opcode);
+    printf("rd:0b%s\n",Decomp->RD);
+    printf("rs1:0b%s\n",Decomp->RS1);
+    printf("rs2:0b%s\n",Decomp->RS2);
+    printf("func3:0b%s\n",Decomp->func3);
+    printf("func7:0b%s\n",Decomp->func7);
+    printf("%s",Section);
+    printf("Imm_11_0:0b%s\n",Decomp->Imm_11_0);
+    printf("%s",Section);
+    printf("Imm_4_0:0b%s\n",Decomp->Imm_4_0);
+    printf("Imm_11_5:0b%s\n",Decomp->Imm_11_5);
+    printf("%s",Section);
+    printf("Imm_11_B:0b%s\n",Decomp->Imm_11_B);
+    printf("Imm_4_1:0b%s\n",Decomp->Imm_4_1);
+    printf("Imm_10_5:0b%s\n", Decomp->Imm_10_5);
+    printf("Imm_12:0b%s\n",Decomp->Imm_12);
+    printf("%s",Section);
+    printf("Imm_31_12:0b%s\n",Decomp->Imm_31_12);
+    printf("%s",Section);
+    printf("Imm_19_12:0b%s\n",Decomp->Imm_19_12);
+    printf("Imm_11_J:0b%s\n",Decomp->Imm_11_J);
+    printf("Imm_10_1:0b%s\n",Decomp->Imm_10_1);
+    printf("Imm_20:0b%s\n",Decomp->Imm_20);
+}
 
 void ProcessDecomposition(Decomposition *Decomp){
+    printf("%s",Section);
+    printf("%s",Section);
     switch (Decomp->FMT){
-        case FMT_UNKNOWN: return;
-        printf("%s",Section);
-        printf("%s",Section);
+        case FMT_UNKNOWN: ProcessUnknownType(Decomp); break;
         case FMT_R: ProcessRType(Decomp); break;
         case FMT_I: ProcessIType(Decomp); break;
         case FMT_S: ProcessSType(Decomp); break;
